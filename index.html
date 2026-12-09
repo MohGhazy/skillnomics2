@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>SKILLNOMICS 2026 — Pertemuan 2: Python &amp; Gemini AI di Google Colab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens adapted to Blue & Yellow theme */
+      --background: #f4f7fc;
+      --surface-container-low: #ffffff;
+      --surface-container: #ebf1fa;
+      --surface-container-high: #dce6f5;
+
+      /* Ink */
+      --on-surface: #0f223d;
+      --on-surface-variant: #465a75;
+
+      /* Rules */
+      --outline: #133c78;
+      --outline-variant: #c7d5ea;
+
+      /* Accents: Blue & Yellow */
+      --primary: #133c78;
+      --primary-deep: #0b254b;
+      --on-primary: #ffffff;
+      --primary-container: #ffd21f;
+      --on-primary-container: #0f223d;
+      --secondary: #1a56b0;
+      --tertiary: #8a5a00;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a56b0;
+      --data-2: #f2b705;
+      --data-3: #0e7490;
+      --data-4: #133c78;
+      --data-context: #c7d5ea;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.45rem;
+      --rounded-lg: 0.75rem;
+      --rounded-xl: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --section-rule: 2px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 4px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --shadow-card: 0 4px 16px rgba(15, 34, 61, 0.05);
+      --shadow-card-hover: 0 10px 26px rgba(19, 60, 120, 0.11);
+      --shadow-focus: 0 0 0 3px var(--primary-container);
+
+      /* Shared tokens */
+      --positive: #166534;
+      --positive-bg: #e7f6ec;
+      --warning: #8a5a00;
+      --warning-bg: #fff8db;
+      --error-bg: #fef2f2;
+      --focus: #1a56b0;
+
+      /* Type scale */
+      --display-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.55rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.2rem);
+      --body-size: clamp(0.94rem, 0.91rem + 0.14vw, 1.03rem);
+      --label-size: clamp(0.74rem, 0.71rem + 0.1vw, 0.8rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 140ms;
+      --dur-short: 280ms;
+      --dur-long: 460ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: radial-gradient(rgba(19, 60, 120, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus Accessibility */
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
+    }
+
+    /* Shell Layout */
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary-container));
+      border-right: 3px solid var(--primary);
+      transition: width var(--dur-long) var(--ease-out);
+      box-shadow: 0 0 10px rgba(255, 210, 31, 0.6);
+    }
+
+    .slide-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-stage * { min-width: 0; }
+
+    .slide {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .slide.is-active {
+      display: flex;
+    }
+    .slide.is-active.dir-next {
+      animation: slideEnterNext var(--dur-long) var(--ease-out) both;
+    }
+    .slide.is-active.dir-prev {
+      animation: slideEnterPrev var(--dur-long) var(--ease-out) both;
+    }
+
+    /* Staggered child animations inside active slide */
+    .slide.is-active .stagger-1 {
+      animation: fadeUpItem 420ms var(--ease-out) 60ms both;
+    }
+    .slide.is-active .stagger-2 {
+      animation: fadeUpItem 420ms var(--ease-out) 140ms both;
+    }
+    .slide.is-active .stagger-3 {
+      animation: fadeUpItem 420ms var(--ease-out) 220ms both;
+    }
+
+    @keyframes slideEnterNext {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideEnterPrev {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeUpItem {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 31, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 210, 31, 0); }
+    }
+
+    /* Briefing Dossier Header Bar */
+    .dossier-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .dossier-bar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--badge-radius);
+    }
+    .dossier-pill--blue {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .dossier-pill--green {
+      background-color: var(--positive-bg);
+      color: var(--positive);
+      border: 1px solid var(--positive);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .slide-index-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--badge-radius);
+    }
+
+    /* Slide Titles & Copy */
+    .slide-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+    }
+    .slide-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.14;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: 0;
+      max-width: 72ch;
+    }
+    .muted {
+      color: var(--on-surface-variant);
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+      background-color: var(--surface-container);
+      color: var(--primary);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Hero Band with QR Code Slot (Slide 1) */
+    .hero-band {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+      color: var(--on-primary);
+      border-radius: var(--rounded-xl);
+      border-bottom: 5px solid var(--primary-container);
+      padding: var(--space-lg) var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) auto;
+      gap: var(--space-lg);
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(15, 34, 61, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-band::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 210, 31, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      z-index: 1;
+    }
+    .hero-band .standfirst {
+      color: var(--primary-container);
+    }
+    .hero-speaker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--rounded);
+      font-size: 0.86rem;
+      width: fit-content;
+      margin-top: 0.2rem;
+    }
+
+    /* QR Code Widget Card */
+    .qr-showcase-card {
+      background-color: #ffffff;
+      color: var(--on-surface);
+      border-radius: var(--rounded-lg);
+      border: 2px solid var(--primary-container);
+      padding: 0.75rem;
+      width: 215px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      z-index: 1;
+      transition: transform var(--dur-short) var(--ease-spring), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .qr-showcase-card:hover {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+    }
+    .qr-card-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .qr-box-frame {
+      width: 146px;
+      height: 146px;
+      padding: 6px;
+      background: #ffffff;
+      border: 2px dashed var(--outline-variant);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .qr-box-frame:hover {
+      border-color: var(--primary);
+      border-style: solid;
+    }
+    .qr-box-frame img,
+    .qr-box-frame canvas,
+    .qr-box-frame svg {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+      display: block;
+    }
+    .qr-zoom-hint {
+      position: absolute;
+      inset: 0;
+      background: rgba(19, 60, 120, 0.84);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      opacity: 0;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .qr-box-frame:hover .qr-zoom-hint {
+      opacity: 1;
+    }
+    .qr-caption {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .qr-actions-row {
+      display: flex;
+      gap: 0.35rem;
+      width: 100%;
+    }
+    .qr-mini-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--primary);
+      cursor: pointer;
+      transition: background-color var(--dur-micro), color var(--dur-micro);
+    }
+    .qr-mini-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Grid Systems */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .grid-asym-rev {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+
+    /* Briefing Figure Cards & Aside Boxes */
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .figure-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .figure-card--interactive {
+      cursor: pointer;
+    }
+    .figure-card--interactive.is-active-filter {
+      border-color: var(--primary);
+      background-color: var(--surface-container);
+      box-shadow: 0 0 0 2px var(--primary-container), var(--shadow-card-hover);
+    }
+    .figure-card--blue {
+      border-top: 4px solid var(--primary);
+    }
+    .figure-card--yellow {
+      border-top: 4px solid var(--primary-container);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--primary);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      background-color: var(--primary-container);
+      display: inline-block;
+      width: fit-content;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--badge-radius);
+    }
+
+    .aside-box {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .callout-yellow {
+      background-color: var(--warning-bg);
+      border-left: 5px solid var(--primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      transition: all var(--dur-short) var(--ease-out);
+    }
+    .callout-green {
+      background-color: var(--positive-bg);
+      border-left: 5px solid var(--positive);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      transition: all var(--dur-short) var(--ease-out);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 42px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.83rem;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--secondary);
+      box-shadow: 0 4px 12px rgba(26, 86, 176, 0.25);
+    }
+    .btn-yellow {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .btn-yellow:hover:not(:disabled) {
+      background-color: var(--data-2);
+      box-shadow: 0 4px 12px rgba(242, 183, 5, 0.3);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Tabs / Filter Pills */
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .tab-btn {
+      min-height: 38px;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background-color: var(--surface-container);
+      border-color: var(--secondary);
+    }
+    .tab-btn.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(19, 60, 120, 0.2);
+    }
+
+    /* Prompt & Code Cards */
+    .prompt-card {
+      background-color: var(--surface-container);
+      border: 2px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+    .prompt-card:hover {
+      box-shadow: 0 6px 18px rgba(26, 86, 176, 0.1);
+    }
+    .prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .prompt-text {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.92rem;
+      color: var(--on-surface);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .colab-sim {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 5px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-card);
+    }
+    .code-box {
+      background-color: #0b192c;
+      color: #f4f7fc;
+      font-family: var(--font-label);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre-wrap;
+      border: 1px solid #1e3a5f;
+    }
+    .code-box .hl-yellow {
+      color: var(--primary-container);
+      font-weight: 600;
+    }
+    .colab-output {
+      background-color: var(--surface-container);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      transition: background-color var(--dur-short), border-color var(--dur-short);
+    }
+    .colab-error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      color: var(--error);
+    }
+
+    /* Data Tables */
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .data-table th {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 3px solid var(--primary-container);
+    }
+    .data-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    .data-table tbody tr:hover td {
+      filter: brightness(0.97);
+    }
+    .row-issue-empty { background-color: var(--warning-bg); }
+    .row-issue-dup { background-color: var(--surface-container); }
+    .row-issue-typo { background-color: var(--error-bg); }
+    .row-fixed { background-color: var(--positive-bg); }
+
+    .badge-inline {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .badge-warn { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .badge-err { background-color: var(--error); color: var(--on-error); }
+    .badge-ok { background-color: var(--positive); color: var(--on-primary); }
+
+    /* Charts */
+    .chart-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-card);
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 215px;
+      height: 215px;
+    }
+
+    /* Checklist (Slide 7) */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 0.92rem;
+      transition: all var(--dur-short) var(--ease-out);
+    }
+    .check-item:hover {
+      background-color: var(--surface-container);
+      transform: translateX(3px);
+    }
+    .check-item.is-done {
+      background-color: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .check-box {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: var(--badge-radius);
+      border: 2px solid var(--primary);
+      background-color: var(--surface-container-low);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--on-primary);
+      transition: transform var(--dur-short) var(--ease-spring), background-color var(--dur-micro);
+    }
+    .check-item.is-done .check-box {
+      background-color: var(--positive);
+      border-color: var(--positive);
+      transform: scale(1.1);
+    }
+    .check-item.is-done .check-box::after {
+      content: "✓";
+    }
+
+    /* Filename Generator Inputs */
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--on-surface);
+    }
+    .field-input {
+      min-height: 42px;
+      padding: 0.45rem 0.75rem;
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+      transition: border-color var(--dur-micro), box-shadow var(--dur-micro);
+    }
+    .field-input:focus {
+      border-color: var(--primary);
+    }
+    .filename-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.88rem;
+    }
+
+    /* Bottom Navigation Bar */
+    .deck-controls {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg) var(--space-lg);
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .deck-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .slide-dot {
+      position: relative;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+    .slide-dot:hover {
+      background-color: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .slide-dot.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+      box-shadow: 0 2px 8px rgba(19, 60, 120, 0.15);
+    }
+    .slide-dot::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: var(--on-surface);
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.28rem 0.55rem;
+      border-radius: var(--badge-radius);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-micro), transform var(--dur-micro);
+      z-index: 30;
+    }
+    .slide-dot:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .slide-jump-drawer {
+      display: none;
+      background-color: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      gap: var(--space-sm);
+      flex-direction: column;
+      box-shadow: var(--shadow-card-hover);
+      animation: fadeUpItem 220ms var(--ease-out);
+    }
+    .slide-jump-drawer.is-open {
+      display: flex;
+    }
+    .slide-jump-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: var(--space-xs);
+    }
+    .slide-jump-item {
+      text-align: left;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      transition: all var(--dur-micro);
+    }
+    .slide-jump-item:hover {
+      border-color: var(--primary);
+      background-color: var(--surface-container-high);
+    }
+    .slide-jump-item.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .kbd-hint {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    /* Modals (QR Zoom & QR Config) & Toast */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 25, 44, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+      animation: fadeInModal 180ms var(--ease-out);
+    }
+    @keyframes fadeInModal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-card {
+      background: #ffffff;
+      color: var(--on-surface);
+      border-radius: var(--rounded-xl);
+      border: 3px solid var(--primary-container);
+      max-width: 440px;
+      width: 100%;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: popModal 240ms var(--ease-spring);
+    }
+    @keyframes popModal {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .qr-zoom-stage {
+      width: 280px;
+      height: 280px;
+      margin: 0 auto;
+      padding: 12px;
+      background: #ffffff;
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-zoom-stage img,
+    .qr-zoom-stage canvas,
+    .qr-zoom-stage svg {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-left: 5px solid var(--primary-container);
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--rounded);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(15, 34, 61, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .hero-band {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .qr-showcase-card {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.85rem;
+      }
+      .qr-box-frame {
+        width: 110px;
+        height: 110px;
+        flex-shrink: 0;
+      }
+      .qr-card-meta-mobile {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .slide-stage {
+        padding: var(--space-md);
+      }
+      .deck-controls {
+        padding: var(--space-sm) var(--space-md) var(--space-md);
+      }
+      .grid-2, .grid-3, .grid-asym, .grid-asym-rev, .field-row {
+        grid-template-columns: 1fr;
+      }
+      .kbd-hint, .slide-dot::after {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <!-- Top Progress Bar -->
+    <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="deck-progressbar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Slide Stage -->
+    <main class="slide-stage" id="slide-stage">
+
+      <!-- SLIDE 1: PEMBUKA & KILAS BALIK PERTEMUAN 1 + AREA QR CODE -->
+      <section class="slide is-active dir-next" data-slide="1" data-title="Pembuka & Kilas Balik Pertemuan 1" aria-label="Slide 1: Pembuka dan Kilas Balik Pertemuan 1">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">PERTEMUAN 02 · PYTHON × GEMINI AI</span>
+            <span class="dossier-meta">SKILLNOMICS 2026</span>
+          </div>
+          <span class="slide-index-label">SLIDE 01 / 07</span>
+        </header>
+
+        <div class="hero-band stagger-1">
+          <div class="hero-content">
+            <span class="dossier-pill" style="width:fit-content;">KAMIS, 10 DESEMBER 2026 · 09.00–10.30 WIB</span>
+            <h1 class="display-title">Merapikan Data Google Form &amp; Bikin Grafik Otomatis</h1>
+            <p class="standfirst">Tidak perlu hafal kode rumit — cukup suruh Gemini AI di Google Colab pakai bahasa Indonesia biasa!</p>
+            <div class="hero-speaker-chip">
+              <i data-lucide="award" aria-hidden="true" style="width:16px;height:16px;color:var(--primary-container);flex-shrink:0;"></i>
+              <span>Pemateri: <strong>Moh. Ghazy A. Alghifari</strong> (Google Student Ambassador) · HIMAPROMI Universitas Nurul Jadid</span>
+            </div>
+          </div>
+
+          <!-- TEMPAT QR CODE INTERAKTIF DI SLIDE 1 -->
+          <aside class="qr-showcase-card" aria-label="Area QR Code Materi dan Dataset">
+            <div class="qr-card-meta-mobile" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+              <div class="qr-card-header">
+                <span>SCAN MATERI</span>
+                <span style="background:var(--primary-container); padding:1px 5px; border-radius:3px;">QR</span>
+              </div>
+
+              <div class="qr-box-frame" id="qr-preview-frame" onclick="openQrZoomModal()" role="button" tabindex="0" title="Klik untuk memperbesar QR Code di layar proyektor" aria-label="Perbesar QR Code">
+                <div id="qr-render-target" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+                <div class="qr-zoom-hint">
+                  <i data-lucide="zoom-in" aria-hidden="true" style="width:20px;height:20px;"></i>
+                  <span>Perbesar QR</span>
+                </div>
+              </div>
+
+              <div class="qr-caption" id="qr-caption-text">Dataset &amp; Notebook Colab</div>
+
+              <div class="qr-actions-row">
+                <button type="button" class="qr-mini-btn" onclick="openQrZoomModal()" title="Perbesar QR">
+                  <i data-lucide="maximize-2" aria-hidden="true" style="width:12px;height:12px;"></i>
+                  <span>Zoom</span>
+                </button>
+                <button type="button" class="qr-mini-btn" onclick="openQrConfigModal()" title="Ganti Link atau Upload Gambar QR">
+                  <i data-lucide="settings-2" aria-hidden="true" style="width:12px;height:12px;"></i>
+                  <span>Atur QR</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="grid-asym stagger-2">
+          <div class="figure-card figure-card--blue">
+            <span class="figure-label">Kenapa Data Survei Perlu Dirapikan Dulu?</span>
+            <strong style="font-size:1.1rem;">Pernah sebar Google Form buat tugas kuliah atau acara organisasi kampus?</strong>
+            <p style="margin:0; font-size:0.93rem;">Hasil jawaban dari Google Form jarang langsung bersih. Kalau langsung dihitung rata-ratanya tanpa dicek dulu, hasilnya bisa meleset jauh:</p>
+            <ul style="margin:0.25rem 0 0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.35rem; font-size:0.92rem;">
+              <li>Ada teman yang kepencet kirim <strong>dua kali</strong> saat sinyal jelek.</li>
+              <li>Ada pertanyaan yang sengaja <strong>dilewati (kosong)</strong>.</li>
+              <li>Ada yang nulis jawaban <strong>asal-asalan atau salah ketik</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="colab-sim">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="dossier-pill dossier-pill--blue">KILAS BALIK PERTEMUAN 1</span>
+              <button type="button" class="btn btn-yellow btn-sm" id="btn-sorot-p1" onclick="toggleP1Highlight()" style="animation: pulseGlow 2.4s infinite;">
+                <i data-lucide="search" aria-hidden="true" style="width:15px;height:15px;"></i>
+                <span>Sorot Kolom Kosong</span>
+              </button>
+            </div>
+            <p style="margin:0; font-size:0.88rem;">Ingat waktu kita menjalankan <code>df.info()</code> di Pertemuan 1? Ternyata dari 50 orang, ada 2 kolom yang isinya cuma <strong>49</strong>:</p>
+            <div class="colab-output" id="p1-info-box">Total Responden: 50 orang
+------------------------------------------
+E_Wallet_Utama            : 50 terisi
+Uang_Saku_Bulanan_Rp      : 50 terisi
+Pengeluaran_Digital_Persen: 49 terisi  (1 kosong!)
+PR_2 (Promo &amp; Cashback)   : 49 terisi  (1 kosong!)</div>
+            <span class="muted" id="p1-note" style="font-size:0.84rem;">Klik tombol kuning di atas — hari ini kita bereskan masalah seperti ini dalam hitungan detik!</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: KENALAN DENGAN GEMINI DI COLAB -->
+      <section class="slide" data-slide="2" data-title="Kenalan dengan Gemini AI di Google Colab" aria-label="Slide 2: Kenalan dengan Gemini di Colab">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">PILOT × CO-PILOT</span>
+            <span class="dossier-meta">KALIAN YANG MENYURUH · GEMINI YANG MENGETIK KODE</span>
+          </div>
+          <span class="slide-index-label">SLIDE 02 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <h2 class="slide-title">Kenalan dengan Gemini di Google Colab</h2>
+          <p class="standfirst">Bayangkan kalian duduk di kursi <strong>Pilot</strong> yang menentukan arah, sementara Gemini duduk di sebelah sebagai <strong>Co-Pilot</strong> yang mengetikkan kodenya.</p>
+        </div>
+
+        <div class="grid-2 stagger-2">
+          <div class="figure-card figure-card--blue">
+            <span class="index-num">PERAN KALIAN (PILOT)</span>
+            <strong style="font-size:1.1rem;">Tahu Apa yang Mau Dilakukan</strong>
+            <ul style="margin:0.25rem 0 0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.35rem; font-size:0.92rem;">
+              <li>Mengecek apakah di tabel survei ada baris dobel atau sel kosong.</li>
+              <li>Memberi perintah singkat ke Gemini pakai bahasa Indonesia sehari-hari.</li>
+              <li>Mengecek ulang hasil angkanya apakah masuk akal.</li>
+            </ul>
+          </div>
+          <div class="figure-card figure-card--yellow">
+            <span class="index-num">PERAN GEMINI (CO-PILOT)</span>
+            <strong style="font-size:1.1rem;">Mengetik &amp; Memperbaiki Kode</strong>
+            <ul style="margin:0.25rem 0 0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.35rem; font-size:0.92rem;">
+              <li>Menuliskan kode Python otomatis supaya kalian tidak perlu menghafal sintaks.</li>
+              <li>Menerjemahkan pesan error merah yang bikin panik jadi penjelasan sederhana.</li>
+              <li>Membantu membuat grafik batang dan diagram lingkaran yang rapi.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="colab-sim stagger-3">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="figure-label">Coba 2 Tombol Sakti di Google Colab (Klik untuk Simulasi):</span>
+            <div class="tab-group">
+              <button type="button" class="tab-btn is-selected" id="tab-gemini-gen" onclick="switchGeminiDemo('generate', this)">1. Tombol Generate</button>
+              <button type="button" class="tab-btn" id="tab-gemini-err" onclick="switchGeminiDemo('error', this)">2. Tombol Explain error</button>
+            </div>
+          </div>
+
+          <div id="gemini-demo-panel" class="grid-2" style="align-items:stretch;">
+            <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+              <div class="prompt-card" id="gemini-demo-left" style="height:100%; justify-content:space-between;">
+                <span class="dossier-pill" style="width:fit-content;">FITUR GENERATE DI SEL KODE</span>
+                <p class="prompt-text" id="gemini-demo-prompt">"Hapus semua baris data yang dobel pada tabel df, lalu tampilkan jumlah baris terbarunya."</p>
+                <button type="button" class="btn btn-primary btn-sm" id="gemini-action-btn" onclick="runGeminiSim()">
+                  <i data-lucide="sparkles" aria-hidden="true" style="width:15px;height:15px;"></i>
+                  <span>Jalankan Simulasi Generate</span>
+                </button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="figure-label" id="gemini-result-label">Hasil Ketikan Gemini di Colab:</span>
+                <span class="badge-inline badge-ok" id="gemini-exec-badge" style="display:none;">✓ Dieksekusi 0.3s</span>
+              </div>
+              <div class="colab-output" id="gemini-demo-result" style="flex:1;">Klik tombol biru "Jalankan Simulasi Generate" di sebelah kiri untuk melihat cara Gemini bekerja.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: KENALI 3 MASALAH UMUM DATA GOOGLE FORM -->
+      <section class="slide" data-slide="3" data-title="3 Masalah Umum Data Google Form" aria-label="Slide 3: 3 Masalah Umum Data Google Form">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">STUDI KASUS · DATA KOTOR</span>
+            <span class="dossier-meta">FILE LATIHAN: data_uji.xlsx</span>
+          </div>
+          <span class="slide-index-label">SLIDE 03 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <h2 class="slide-title">Kenali 3 Masalah Umum Data Google Form</h2>
+          <p class="standfirst">Di file latihan <code>data_uji.xlsx</code>, ada 3 jenis kotoran yang paling sering muncul saat teman-teman mengisi survei.</p>
+        </div>
+
+        <div class="grid-3 stagger-2" id="problem-cards-grid">
+          <div class="figure-card figure-card--yellow figure-card--interactive" data-card-filter="empty" onclick="filterDirtyTableFromCard('empty')" role="button" tabindex="0">
+            <span class="index-num">MASALAH 01</span>
+            <strong>Data Kosong</strong>
+            <p class="muted" style="margin:0; font-size:0.88rem;">Responden melewati pertanyaan yang tidak wajib diisi, sehingga selnya dibiarkan kosong.</p>
+          </div>
+          <div class="figure-card figure-card--blue figure-card--interactive" data-card-filter="dup" onclick="filterDirtyTableFromCard('dup')" role="button" tabindex="0">
+            <span class="index-num">MASALAH 02</span>
+            <strong>Data Dobel (Kembar)</strong>
+            <p class="muted" style="margin:0; font-size:0.88rem;">Responden menekan tombol <em>Kirim</em> dua kali, sehingga 1 orang terhitung sebagai 2 orang.</p>
+          </div>
+          <div class="figure-card figure-card--yellow figure-card--interactive" data-card-filter="typo" onclick="filterDirtyTableFromCard('typo')" role="button" tabindex="0">
+            <span class="index-num">MASALAH 03</span>
+            <strong>Salah Ketik &amp; Angka Aneh</strong>
+            <p class="muted" style="margin:0; font-size:0.88rem;">Gender ditulis <code>"L"</code> atau <code>"laki-laki"</code>, atau uang jajan per bulan tertulis <strong>50 juta</strong> (<code>50000000</code>).</p>
+          </div>
+        </div>
+
+        <div class="colab-sim stagger-3">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="figure-label">Inspektur Tabel — Klik Filter atau Kartu di Atas untuk Sorot Baris:</span>
+            <div class="tab-group" id="dirty-filter-tabs">
+              <button type="button" class="tab-btn is-selected" data-filter="all" onclick="filterDirtyTable('all', this)">Semua Baris</button>
+              <button type="button" class="tab-btn" data-filter="empty" onclick="filterDirtyTable('empty', this)">1. Data Kosong</button>
+              <button type="button" class="tab-btn" data-filter="dup" onclick="filterDirtyTable('dup', this)">2. Data Dobel</button>
+              <button type="button" class="tab-btn" data-filter="typo" onclick="filterDirtyTable('typo', this)">3. Salah Ketik &amp; Angka Aneh</button>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table" id="dirty-preview-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama</th>
+                  <th>Gender</th>
+                  <th>E-Wallet</th>
+                  <th>Uang Saku / Bln</th>
+                  <th>Skor X1</th>
+                  <th>Status Temuan</th>
+                </tr>
+              </thead>
+              <tbody id="dirty-table-body">
+                <tr data-issue="ok">
+                  <td>M01</td><td>Rizky Pratama</td><td>Laki-laki</td><td>GoPay</td><td>Rp 1.200.000</td><td>4</td>
+                  <td><span class="badge-inline badge-ok">Aman</span></td>
+                </tr>
+                <tr data-issue="dup" class="row-issue-dup">
+                  <td>M02</td><td>Siti Aisyah</td><td>Perempuan</td><td>DANA</td><td>Rp 1.500.000</td><td>5</td>
+                  <td><span class="badge-inline badge-warn">Data Dobel (Baris 1)</span></td>
+                </tr>
+                <tr data-issue="dup" class="row-issue-dup">
+                  <td>M02</td><td>Siti Aisyah</td><td>Perempuan</td><td>DANA</td><td>Rp 1.500.000</td><td>5</td>
+                  <td><span class="badge-inline badge-warn">Data Dobel (Kembar!)</span></td>
+                </tr>
+                <tr data-issue="typo" class="row-issue-typo">
+                  <td>M03</td><td>Budi Santoso</td><td><strong>L</strong></td><td>ShopeePay</td><td>Rp 1.000.000</td><td>4</td>
+                  <td><span class="badge-inline badge-err">Salah Ketik Gender</span></td>
+                </tr>
+                <tr data-issue="empty" class="row-issue-empty">
+                  <td>M04</td><td>Nadia Putri</td><td>Perempuan</td><td>GoPay</td><td><em>(kosong)</em></td><td>4</td>
+                  <td><span class="badge-inline badge-warn">Uang Saku Kosong</span></td>
+                </tr>
+                <tr data-issue="typo" class="row-issue-typo">
+                  <td>M05</td><td>Dimas Saputra</td><td><strong>laki-laki</strong></td><td>OVO</td><td><strong>Rp 50.000.000</strong></td><td>3</td>
+                  <td><span class="badge-inline badge-err">Typo + Angka Aneh 50 Juta</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout-yellow" id="dirty-explain-banner" style="padding:var(--space-sm) var(--space-md); font-size:0.9rem;">
+            <strong>Kenapa harus dibereskan?</strong> Satu angka <strong>50 juta</strong> dari M05 saja bisa menarik rata-rata uang jajan kelas jadi kelihatan <strong>Rp 11,2 juta</strong> per bulan!
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: LANGKAH PRAKTIK 1 - MERAPIKAN DATA -->
+      <section class="slide" data-slide="4" data-title="Langkah Praktik 1: Merapikan Data" aria-label="Slide 4: Langkah Praktik 1 Merapikan Data">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">LANGKAH PRAKTIK 1</span>
+            <span class="dossier-meta">HAPUS DOBEL · ISI DATA KOSONG · SERAGAMKAN TULISAN</span>
+          </div>
+          <span class="slide-index-label">SLIDE 04 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <h2 class="slide-title">Langkah 1: Merapikan Data Pakai Fitur Generate</h2>
+          <p class="standfirst">Buka file <code>data_uji.xlsx</code> di Colab, lalu klik tombol <strong>Generate</strong> dan salin perintah bahasa Indonesia di bawah ini.</p>
+        </div>
+
+        <div class="prompt-card stagger-2">
+          <div class="prompt-toolbar">
+            <span class="dossier-pill">CONTOH PROMPT SIAP SALIN (TEMPEL KE GEMINI GENERATE)</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyTextById('prompt-clean-text', this)">
+              <i data-lucide="copy" aria-hidden="true" style="width:14px;height:14px;"></i>
+              <span>Salin Prompt</span>
+            </button>
+          </div>
+          <p class="prompt-text" id="prompt-clean-text">Sebagai mentor Python untuk pemula, bantu bersihkan DataFrame `df` (dari file data_uji.xlsx) menggunakan pandas secara berurutan: 1) hapus baris duplikat, 2) ubah nilai "L" dan "laki-laki" pada kolom `Gender` menjadi "Laki-laki", 3) filter dan buang baris dengan `Uang_Saku` lebih dari 10000000, lalu 4) isi nilai kosong pada `Uang_Saku` dengan nilai rata-rata terbaru. Tulis kode sederhana dengan komentar bahasa Indonesia tanpa `inplace=True`, dan tampilkan `df.info()` di akhir.</p>
+        </div>
+
+        <div class="grid-asym stagger-3">
+          <div class="colab-sim">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="figure-label">Pratinjau Efek Sebelum vs Sesudah Dirapikan:</span>
+              <div class="tab-group">
+                <button type="button" class="tab-btn is-selected" id="btn-before-clean" onclick="toggleCleanPreview('before', this)">Sebelum (Kotor)</button>
+                <button type="button" class="tab-btn" id="btn-after-clean" onclick="toggleCleanPreview('after', this)">Sesudah (Rapi ✨)</button>
+              </div>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Gender</th>
+                    <th>Uang Saku / Bln</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="clean-compare-body">
+                  <tr class="row-issue-dup"><td>M02 (x2)</td><td>Perempuan</td><td>Rp 1.500.000</td><td>Ada 2 baris kembar</td></tr>
+                  <tr class="row-issue-typo"><td>M03</td><td>L</td><td>Rp 1.000.000</td><td>Singkatan belum seragam</td></tr>
+                  <tr class="row-issue-empty"><td>M04</td><td>Perempuan</td><td><em>(kosong)</em></td><td>Belum diisi responden</td></tr>
+                  <tr class="row-issue-typo"><td>M05</td><td>laki-laki</td><td>Rp 50.000.000</td><td>Angka aneh 50 juta</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <span class="figure-label">Kode yang Dihasilkan Gemini (Otomatis):</span>
+            <pre class="code-box"><span class="hl-yellow"># 1. Hapus data dobel</span>
+df = df.drop_duplicates()
+
+<span class="hl-yellow"># 2. Seragamkan tulisan Gender</span>
+df['Gender'] = df['Gender'].replace({'L': 'Laki-laki', 'laki-laki': 'Laki-laki'})
+
+<span class="hl-yellow"># 3. Buang uang saku aneh (&gt; 10 juta)</span>
+df = df[df['Uang_Saku'] &lt;= 10000000]
+
+<span class="hl-yellow"># 4. Isi yang kosong pakai rata-rata</span>
+rata2 = df['Uang_Saku'].mean()
+df['Uang_Saku'] = df['Uang_Saku'].fillna(rata2)</pre>
+            <div class="callout-green" style="padding:var(--space-sm) var(--space-md); font-size:0.88rem;">
+              <strong>Tips Pilot:</strong> Selalu jalankan <code>df.info()</code> lagi setelah merapikan data untuk memastikan semua kolom sudah penuh terisi!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: LANGKAH PRAKTIK 2 - RINGKASAN ANGKA DASAR -->
+      <section class="slide" data-slide="5" data-title="Langkah Praktik 2: Ringkasan Angka Dasar" aria-label="Slide 5: Langkah Praktik 2 Ringkasan Angka Dasar">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">LANGKAH PRAKTIK 2</span>
+            <span class="dossier-meta">RATA-RATA UANG SAKU · E-WALLET TERLARIS · TOTAL SKOR</span>
+          </div>
+          <span class="slide-index-label">SLIDE 05 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <h2 class="slide-title">Langkah 2: Menghitung Ringkasan Angka Dasar</h2>
+          <p class="standfirst">Setelah datanya bersih, kita tinggal minta Gemini menghitung 3 ringkasan penting dari hasil survei kita.</p>
+        </div>
+
+        <div class="prompt-card stagger-2">
+          <div class="prompt-toolbar">
+            <span class="dossier-pill">PROMPT SINGKAT KE GEMINI (SIAP SALIN)</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyTextById('prompt-stats-text', this)">
+              <i data-lucide="copy" aria-hidden="true" style="width:14px;height:14px;"></i>
+              <span>Salin Prompt</span>
+            </button>
+          </div>
+          <p class="prompt-text" id="prompt-stats-text">Sebagai mentor Python untuk pemula, buatkan kode pandas dari DataFrame `df` yang sudah rapi untuk: 1) menghitung rata-rata kolom `Uang_Saku` dan mencetaknya dalam angka bulat berlabel jelas, 2) menghitung jumlah pemakai tiap pilihan pada kolom `E_Wallet` urut dari yang paling laris menggunakan `.value_counts()`, dan 3) membuat kolom baru `Total_Skor` dari penjumlahan `X1_1 + X1_2 + X1_3`. Beri komentar bahasa Indonesia di tiap langkah dan tampilkan 5 baris pertama hasilnya dengan `.head()`.</p>
+        </div>
+
+        <div class="grid-asym-rev stagger-3">
+          <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <span class="figure-label">Klik Target Hitungan untuk Lihat Hasilnya:</span>
+            <div class="tab-group" style="flex-direction:column;">
+              <button type="button" class="tab-btn is-selected" style="text-align:left;" onclick="selectStatsPreview('mean', this)">
+                <strong>1. Rata-rata Uang Saku Bulanan</strong>
+              </button>
+              <button type="button" class="tab-btn" style="text-align:left;" onclick="selectStatsPreview('ewallet', this)">
+                <strong>2. Pilihan E-Wallet Paling Laris</strong>
+              </button>
+              <button type="button" class="tab-btn" style="text-align:left;" onclick="selectStatsPreview('score', this)">
+                <strong>3. Menjumlahkan Skor Jawaban</strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="figure-card figure-card--blue" id="stats-preview-card">
+            <span class="figure-label" id="stats-preview-label">HASIL 1 · RATA-RATA UANG SAKU</span>
+            <span class="figure-value" id="stats-preview-value">Rp 1.380.000 / bulan</span>
+            <p style="margin:0; font-size:0.92rem;" id="stats-preview-desc">Angka ini jauh lebih masuk akal dibandingkan saat angka aneh 50 juta belum dibuang tadi.</p>
+            <div id="stats-visual-extra"></div>
+            <pre class="code-box" id="stats-preview-code">rata_saku = df['Uang_Saku'].mean()
+print("Rata-rata Uang Saku: Rp", round(rata_saku))</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: LANGKAH PRAKTIK 3 - BIKIN 2 GRAFIK OTOMATIS -->
+      <section class="slide" data-slide="6" data-title="Langkah Praktik 3: Bikin 2 Grafik Otomatis" aria-label="Slide 6: Langkah Praktik 3 Bikin 2 Grafik Otomatis">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">LANGKAH PRAKTIK 3</span>
+            <span class="dossier-meta">GRAFIK BATANG E-WALLET · DIAGRAM LINGKARAN GENDER</span>
+          </div>
+          <span class="slide-index-label">SLIDE 06 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-sm);">
+            <div>
+              <h2 class="slide-title">Langkah 3: Bikin 2 Grafik Otomatis Pakai Gemini</h2>
+              <p class="standfirst" style="margin-top:0.25rem;">Angka yang sudah rapi lebih enak dilihat dalam bentuk gambar. Salin 2 template prompt di bawah agar Gemini langsung menggambar grafiknya di Colab.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="animateChartsRefresh()" title="Putar ulang animasi grafik">
+              <i data-lucide="refresh-cw" aria-hidden="true" style="width:14px;height:14px;"></i>
+              <span>Putar Animasi Grafik</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2 stagger-2">
+          <!-- Grafik 1: Grafik Batang -->
+          <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="dossier-pill dossier-pill--blue">GRAFIK 1 · GRAFIK BATANG</span>
+              <span class="figure-label">Perbandingan Pemakai E-Wallet</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-ewallet" aria-label="Grafik Batang Perbandingan Pemakai E-Wallet"></canvas>
+            </div>
+            <div class="prompt-card" style="padding:var(--space-sm) var(--space-md);">
+              <div class="prompt-toolbar">
+                <span class="figure-label" style="color:var(--primary);">TEMPLATE PROMPT GRAFIK BATANG</span>
+                <button type="button" class="btn btn-yellow btn-sm" onclick="copyTextById('prompt-bar-text', this)">
+                  <i data-lucide="copy" aria-hidden="true" style="width:14px;height:14px;"></i>
+                  <span>Salin Prompt 1</span>
+                </button>
+              </div>
+              <p class="prompt-text" id="prompt-bar-text" style="font-size:0.84rem;">Sebagai mentor Python untuk pemula, buatkan kode matplotlib dari kolom `E_Wallet` pada DataFrame `df` untuk menampilkan grafik batang vertikal urut dari pemakai terbanyak dengan warna biru. Beri judul "Pilihan E-Wallet Mahasiswa", label sumbu X dan Y yang jelas, teks sumbu X mendatar (rotation=0), serta tampilkan angka jumlah pemakai di atas tiap batang dengan batas atas sumbu Y yang cukup agar angka tidak terpotong.</p>
+            </div>
+          </div>
+
+          <!-- Grafik 2: Diagram Lingkaran -->
+          <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="dossier-pill">GRAFIK 2 · DIAGRAM LINGKARAN</span>
+              <span class="figure-label">Persentase Gender Responden</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-gender" aria-label="Diagram Lingkaran Persentase Gender Responden"></canvas>
+            </div>
+            <div class="prompt-card" style="padding:var(--space-sm) var(--space-md);">
+              <div class="prompt-toolbar">
+                <span class="figure-label" style="color:var(--primary);">TEMPLATE PROMPT DIAGRAM LINGKARAN</span>
+                <button type="button" class="btn btn-yellow btn-sm" onclick="copyTextById('prompt-pie-text', this)">
+                  <i data-lucide="copy" aria-hidden="true" style="width:14px;height:14px;"></i>
+                  <span>Salin Prompt 2</span>
+                </button>
+              </div>
+              <p class="prompt-text" id="prompt-pie-text" style="font-size:0.84rem;">Sebagai mentor Python untuk pemula, buatkan kode matplotlib dari kolom `Gender` pada DataFrame `df` untuk menampilkan diagram lingkaran (pie chart) dengan warna biru dan kuning. Beri judul "Persentase Gender Responden", tampilkan angka persentase (1 desimal) di tiap bagian dengan warna teks yang kontras dan jelas dibaca, atur startangle=90, serta sembunyikan label sumbu Y agar tampilan rapi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: MISI PRAKTIK SINGKAT & CARA KUMPUL TUGAS -->
+      <section class="slide" data-slide="7" data-title="Misi Praktik & Cara Kumpul Tugas" aria-label="Slide 7: Misi Praktik dan Cara Kumpul Tugas">
+        <header class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">MISI PRAKTIK &amp; PENGUMPULAN</span>
+            <span class="dossier-meta">FILE: data_uji.xlsx · FORMAT: .IPYNB</span>
+          </div>
+          <span class="slide-index-label">SLIDE 07 / 07</span>
+        </header>
+
+        <div class="slide-head stagger-1">
+          <h2 class="slide-title">Misi Praktik 3 Langkah &amp; Cara Kumpul Tugas</h2>
+          <p class="standfirst">Selesaikan 3 misi di bawah memakai file <code>data_uji.xlsx</code>, klik untuk menandai progres, lalu unduh file tugasmu.</p>
+        </div>
+
+        <div class="grid-2 stagger-2">
+          <!-- Kolom Kiri: Misi 3 Langkah Interaktif -->
+          <div class="figure-card figure-card--blue">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="figure-label" style="color:var(--primary);">MISI 3 LANGKAH DI GOOGLE COLAB</span>
+              <span class="dossier-pill" id="mission-status-pill">0 / 3 SELESAI</span>
+            </div>
+
+            <div class="checklist" id="mission-checklist" style="margin-top:var(--space-xs);">
+              <button type="button" class="check-item" data-mission="0" onclick="toggleMission(0)">
+                <span class="check-box" aria-hidden="true"></span>
+                <span><strong>Langkah 1 — Rapikan Data:</strong> Unggah <code>data_uji.xlsx</code>, hapus baris dobel, bereskan sel kosong, dan seragamkan salah ketik serta angka aneh pakai Gemini.</span>
+              </button>
+              <button type="button" class="check-item" data-mission="1" onclick="toggleMission(1)">
+                <span class="check-box" aria-hidden="true"></span>
+                <span><strong>Langkah 2 — Hitung Ringkasan:</strong> Hitung rata-rata uang saku, cek e-wallet paling laris, dan jumlahkan skor jawaban responden.</span>
+              </button>
+              <button type="button" class="check-item" data-mission="2" onclick="toggleMission(2)">
+                <span class="check-box" aria-hidden="true"></span>
+                <span><strong>Langkah 3 — Buat 2 Grafik + Catatan Prompt:</strong> Tampilkan 1 Grafik Batang e-wallet, 1 Diagram Lingkaran gender, dan tulis <strong>1 Sel Teks berisi prompt Gemini</strong> yang kamu pakai.</span>
+              </button>
+            </div>
+
+            <div class="callout-yellow" id="mission-feedback" style="margin-top:var(--space-xs); padding:var(--space-sm) var(--space-md); font-size:0.88rem;">
+              Centang setiap langkah yang sudah selesai di laptopmu — progresmu otomatis tersimpan di halaman ini.
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Cara Kumpul Tugas & Generator Nama File -->
+          <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div class="figure-card figure-card--yellow">
+              <span class="index-num">CARA KUMPUL TUGAS HARI INI</span>
+              <ol style="margin:0.35rem 0 0; padding-left:1.25rem; display:flex; flex-direction:column; gap:0.4rem; font-size:0.93rem;">
+                <li>Pastikan di notebook sudah tampil <strong>2 grafik</strong> yang rapi dan <strong>1 Sel Teks berisi prompt Gemini</strong> yang kalian gunakan.</li>
+                <li>Klik menu <strong>File → Download → Download .ipynb</strong> di Google Colab.</li>
+                <li>Beri nama file sesuai format di bawah, lalu kirim ke link Google Form / Drive panitia HIMAPROMI sebelum sesi berakhir.</li>
+              </ol>
+            </div>
+
+            <div class="aside-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="figure-label" style="color:var(--primary);">GENERATOR NAMA FILE OTOMATIS</span>
+                <span class="badge-inline badge-ok">Format Valid ✓</span>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="input-nama-p2">Nama Lengkap</label>
+                  <input type="text" id="input-nama-p2" class="field-input" value="Moh_Ghazy" oninput="updateFilenameP2()" placeholder="Contoh: Moh_Ghazy">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-nim-p2">NIM</label>
+                  <input type="text" id="input-nim-p2" class="field-input" value="2421400036" oninput="updateFilenameP2()" placeholder="Contoh: 2421400036">
+                </div>
+              </div>
+              <div class="filename-preview">
+                <span id="filename-result-p2">Moh_Ghazy_2421400036_Pertemuan2.ipynb</span>
+                <button type="button" class="btn btn-yellow btn-sm" onclick="copyTextById('filename-result-p2', this)">
+                  <i data-lucide="copy" aria-hidden="true" style="width:14px;height:14px;"></i>
+                  <span>Salin Nama</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Controls -->
+    <nav class="deck-controls" aria-label="Navigasi Slide">
+      <div class="slide-jump-drawer" id="slide-jump-drawer" aria-label="Daftar Lompat Slide">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="figure-label" style="color:var(--primary);">PILIH SLIDE LANGSUNG (TEKAN G UNTUK TUTUP)</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleJumpDrawer()">Tutup</button>
+        </div>
+        <div class="slide-jump-list" id="slide-jump-list"></div>
+      </div>
+
+      <div class="deck-nav-row">
+        <button type="button" class="btn btn-secondary" id="prev-btn" onclick="prevSlide()">
+          <i data-lucide="arrow-left" aria-hidden="true" style="width:16px;height:16px;"></i>
+          <span>Sebelumnya</span>
+        </button>
+
+        <div class="slide-dots" id="slide-dots" role="tablist" aria-label="Pilih Nomor Slide"></div>
+
+        <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleJumpDrawer()" title="Daftar Slide (G)">
+            <i data-lucide="layout-grid" aria-hidden="true" style="width:15px;height:15px;"></i>
+            <span>Daftar Slide</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleFullscreen()" title="Layar Penuh (F)">
+            <i data-lucide="maximize-2" aria-hidden="true" style="width:15px;height:15px;"></i>
+            <span>Layar Penuh</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="next-btn" onclick="nextSlide()">
+            <span>Berikutnya</span>
+            <i data-lucide="arrow-right" aria-hidden="true" style="width:16px;height:16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="kbd-hint">Pintasan Keyboard: Panah Kiri / Kanan atau Spasi untuk pindah slide · Tombol F untuk Layar Penuh · Tombol G untuk Daftar Slide · Esc tutup popup</div>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ZOOM QR CODE UNTUK PROYEKTOR -->
+  <div class="modal-backdrop" id="qr-zoom-modal" role="dialog" aria-modal="true" aria-labelledby="qr-zoom-title" onclick="closeModalOnBackdrop(event, 'qr-zoom-modal')">
+    <div class="modal-card" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="dossier-pill">SCAN QR CODE</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('qr-zoom-modal')">Tutup (Esc)</button>
+      </div>
+      <h3 id="qr-zoom-title" style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Dataset &amp; Notebook Colab</h3>
+      <div class="qr-zoom-stage" id="qr-zoom-target"></div>
+      <p id="qr-zoom-url-display" style="margin:0; font-family:var(--font-label); font-size:0.8rem; color:var(--on-surface-variant); word-break:break-all;">https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link</p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PENGATURAN QR CODE (LINK OTOMATIS ATAU UPLOAD GAMBAR) -->
+  <div class="modal-backdrop" id="qr-config-modal" role="dialog" aria-modal="true" aria-labelledby="qr-config-title" onclick="closeModalOnBackdrop(event, 'qr-config-modal')">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="dossier-pill dossier-pill--blue">ATUR QR CODE SLIDE 1</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('qr-config-modal')">Tutup</button>
+      </div>
+      <h3 id="qr-config-title" style="margin:0; font-size:1.15rem;">Sesuaikan Tautan atau Unggah Gambar QR</h3>
+
+      <div class="field-group">
+        <label class="field-label" for="qr-input-label">Judul Label di Bawah QR</label>
+        <input type="text" id="qr-input-label" class="field-input" value="Dataset &amp; Notebook Colab" placeholder="Contoh: Link Google Drive &amp; Absensi">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="qr-input-url">Tautan / URL Tujuan (Otomatis Jadi QR)</label>
+        <input type="url" id="qr-input-url" class="field-input" value="https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link" placeholder="https://drive.google.com/...">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="qr-input-file">Atau Unggah File Gambar QR (.PNG / .JPG)</label>
+        <input type="file" id="qr-input-file" accept="image/*" class="field-input" style="padding:0.4rem;" onchange="handleQrImageUpload(event)">
+      </div>
+
+      <div style="display:flex; gap:var(--space-sm); justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="resetQrDefault()">Reset Default</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyQrConfig()">Terapkan QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST NOTIFICATION -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true" style="width:18px;height:18px;color:var(--primary-container);"></i>
+    <span id="toast-message">Berhasil disalin!</span>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const totalSlides = 7;
+    let currentSlide = 1;
+    let navDirection = `next`;
+    let p1Highlighted = false;
+    let currentGeminiMode = `generate`;
+    let missionState = [false, false, false];
+    let chartsInitialized = false;
+    let barChartInstance = null;
+    let pieChartInstance = null;
+    let typewriterTimer = null;
+    let toastTimer = null;
+
+    /* QR State */
+    let qrConfig = {
+      label: `Dataset & Notebook Colab`,
+      url: `https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link`,
+      customImage: null
+    };
+
+    const slideTitles = [
+      `01. Pembuka & Kilas Balik Pertemuan 1`,
+      `02. Kenalan dengan Gemini di Colab`,
+      `03. Kenali 3 Masalah Umum Data Google Form`,
+      `04. Langkah Praktik 1: Merapikan Data`,
+      `05. Langkah Praktik 2: Ringkasan Angka Dasar`,
+      `06. Langkah Praktik 3: Bikin 2 Grafik Otomatis`,
+      `07. Misi Praktik & Cara Kumpul Tugas`
+    ];
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById(`toast-banner`);
+      const textEl = document.getElementById(`toast-message`);
+      if (!toast || !textEl) return;
+      textEl.textContent = msg;
+      toast.classList.add(`is-visible`);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove(`is-visible`);
+      }, 2400);
+    }
+
+    function saveDeckState() {
+      try {
+        localStorage.setItem(`skillnomics_p2_qr`, JSON.stringify(qrConfig));
+      } catch (e) {}
+
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      const namaEl = document.getElementById(`input-nama-p2`);
+      const nimEl = document.getElementById(`input-nim-p2`);
+      window.notebookAppApi.setAppState({
+        currentSlide: currentSlide,
+        missionState: missionState,
+        nama: namaEl ? namaEl.value : `Siti_Aisyah`,
+        nim: nimEl ? nimEl.value : `2542400018`,
+        qrConfig: qrConfig
+      }).catch(function () {});
+    }
+
+    /* QR Code Rendering (QRCode.js + Clean Offline SVG Fallback + Uploaded Image) */
+    function getFallbackQrSvg() {
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Placeholder QR Code">
+        <rect width="100" height="100" fill="#ffffff"/>
+        <rect x="8" y="8" width="26" height="26" fill="none" stroke="#0f223d" stroke-width="5"/>
+        <rect x="15" y="15" width="12" height="12" fill="#133c78"/>
+        <rect x="66" y="8" width="26" height="26" fill="none" stroke="#0f223d" stroke-width="5"/>
+        <rect x="73" y="15" width="12" height="12" fill="#133c78"/>
+        <rect x="8" y="66" width="26" height="26" fill="none" stroke="#0f223d" stroke-width="5"/>
+        <rect x="15" y="73" width="12" height="12" fill="#133c78"/>
+        <rect x="42" y="10" width="6" height="6" fill="#0f223d"/>
+        <rect x="52" y="18" width="6" height="12" fill="#0f223d"/>
+        <rect x="10" y="42" width="12" height="6" fill="#0f223d"/>
+        <rect x="30" y="42" width="16" height="16" rx="2" fill="#ffd21f" stroke="#0f223d" stroke-width="2"/>
+        <rect x="54" y="42" width="10" height="6" fill="#0f223d"/>
+        <rect x="72" y="44" width="18" height="6" fill="#0f223d"/>
+        <rect x="44" y="66" width="8" height="14" fill="#0f223d"/>
+        <rect x="60" y="60" width="12" height="12" fill="#133c78"/>
+        <rect x="78" y="66" width="12" height="8" fill="#0f223d"/>
+        <rect x="58" y="82" width="28" height="8" fill="#0f223d"/>
+      </svg>`;
+    }
+
+    function renderQrIntoElement(containerEl, sizePx) {
+      if (!containerEl) return;
+      containerEl.innerHTML = ``;
+
+      if (qrConfig.customImage) {
+        const img = document.createElement(`img`);
+        img.src = qrConfig.customImage;
+        img.alt = qrConfig.label || `QR Code Materi`;
+        containerEl.appendChild(img);
+        return;
+      }
+
+      if (typeof window.QRCode === `function`) {
+        try {
+          new window.QRCode(containerEl, {
+            text: qrConfig.url || `https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link`,
+            width: sizePx,
+            height: sizePx,
+            colorDark: `#0f223d`,
+            colorLight: `#ffffff`,
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (e) {}
+      }
+
+      containerEl.innerHTML = getFallbackQrSvg();
+    }
+
+    function renderAllQrWidgets() {
+      const miniTarget = document.getElementById(`qr-render-target`);
+      const zoomTarget = document.getElementById(`qr-zoom-target`);
+      const captionEl = document.getElementById(`qr-caption-text`);
+      const zoomTitleEl = document.getElementById(`qr-zoom-title`);
+      const zoomUrlEl = document.getElementById(`qr-zoom-url-display`);
+
+      renderQrIntoElement(miniTarget, 140);
+      renderQrIntoElement(zoomTarget, 256);
+
+      if (captionEl) captionEl.textContent = qrConfig.label || `Dataset & Notebook Colab`;
+      if (zoomTitleEl) zoomTitleEl.textContent = qrConfig.label || `Dataset & Notebook Colab`;
+      if (zoomUrlEl) {
+        zoomUrlEl.textContent = qrConfig.customImage
+          ? `Gambar QR Kustom Diunggah`
+          : (qrConfig.url || `https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link`);
+      }
+    }
+
+    function openQrZoomModal() {
+      renderAllQrWidgets();
+      const modal = document.getElementById(`qr-zoom-modal`);
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function openQrConfigModal() {
+      const lblInput = document.getElementById(`qr-input-label`);
+      const urlInput = document.getElementById(`qr-input-url`);
+      if (lblInput) lblInput.value = qrConfig.label;
+      if (urlInput) urlInput.value = qrConfig.url;
+      const modal = document.getElementById(`qr-config-modal`);
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function handleQrImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        qrConfig.customImage = e.target.result;
+        renderAllQrWidgets();
+        saveDeckState();
+        showToast(`Gambar QR berhasil diunggah!`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyQrConfig() {
+      const lblInput = document.getElementById(`qr-input-label`);
+      const urlInput = document.getElementById(`qr-input-url`);
+      if (lblInput && lblInput.value.trim()) {
+        qrConfig.label = lblInput.value.trim();
+      }
+      if (urlInput && urlInput.value.trim()) {
+        const newUrl = urlInput.value.trim();
+        if (newUrl !== qrConfig.url) {
+          qrConfig.customImage = null;
+        }
+        qrConfig.url = newUrl;
+      }
+      renderAllQrWidgets();
+      saveDeckState();
+      closeModal(`qr-config-modal`);
+      showToast(`QR Code Slide 1 diperbarui!`);
+    }
+
+    function resetQrDefault() {
+      qrConfig = {
+        label: `Dataset & Notebook Colab`,
+        url: `https://drive.google.com/drive/folders/1ZWkO6tNi4PSdJwfQAuD4gPzKxaJT0T5v?usp=drive_link`,
+        customImage: null
+      };
+      const fileInput = document.getElementById(`qr-input-file`);
+      if (fileInput) fileInput.value = ``;
+      renderAllQrWidgets();
+      saveDeckState();
+      closeModal(`qr-config-modal`);
+      showToast(`QR Code dikembalikan ke pengaturan awal.`);
+    }
+
+    /* Navigation & Slide Transitions */
+    function renderNavigationUI() {
+      const slides = document.querySelectorAll(`.slide`);
+      slides.forEach(function (sec) {
+        const num = Number(sec.getAttribute(`data-slide`));
+        sec.classList.remove(`is-active`, `dir-next`, `dir-prev`);
+        if (num === currentSlide) {
+          sec.classList.add(`is-active`, navDirection === `prev` ? `dir-prev` : `dir-next`);
+        }
+      });
+
+      const pct = (currentSlide / totalSlides) * 100;
+      const fill = document.getElementById(`progress-fill`);
+      if (fill) fill.style.width = `${pct}%`;
+
+      const bar = document.getElementById(`deck-progressbar`);
+      if (bar) bar.setAttribute(`aria-valuenow`, String(currentSlide));
+
+      const prevBtn = document.getElementById(`prev-btn`);
+      const nextBtn = document.getElementById(`next-btn`);
+      if (prevBtn) prevBtn.disabled = currentSlide === 1;
+      if (nextBtn) nextBtn.disabled = currentSlide === totalSlides;
+
+      const dots = document.querySelectorAll(`.slide-dot`);
+      dots.forEach(function (dot, idx) {
+        const isCurrent = idx + 1 === currentSlide;
+        dot.classList.toggle(`is-active`, isCurrent);
+        dot.setAttribute(`aria-selected`, isCurrent ? `true` : `false`);
+      });
+
+      const jumpItems = document.querySelectorAll(`.slide-jump-item`);
+      jumpItems.forEach(function (item, idx) {
+        item.classList.toggle(`is-active`, idx + 1 === currentSlide);
+      });
+
+      if (currentSlide === 6) {
+        initOrResizeCharts();
+      }
+    }
+
+    function goToSlide(n) {
+      const target = Math.max(1, Math.min(totalSlides, Number(n)));
+      navDirection = target < currentSlide ? `prev` : `next`;
+      currentSlide = target;
+      renderNavigationUI();
+      saveDeckState();
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) goToSlide(currentSlide - 1);
+    }
+
+    function toggleJumpDrawer() {
+      const drawer = document.getElementById(`slide-jump-drawer`);
+      if (drawer) drawer.classList.toggle(`is-open`);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+    }
+
+    /* Slide 1: Toggle P1 highlight */
+    function toggleP1Highlight() {
+      p1Highlighted = !p1Highlighted;
+      const box = document.getElementById(`p1-info-box`);
+      const note = document.getElementById(`p1-note`);
+      const btn = document.getElementById(`btn-sorot-p1`);
+      if (!box || !note || !btn) return;
+
+      if (p1Highlighted) {
+        box.innerHTML = `Total Responden: 50 orang\n------------------------------------------\nE_Wallet_Utama            : 50 terisi\nUang_Saku_Bulanan_Rp      : 50 terisi\n<span class="badge-inline badge-warn">Pengeluaran_Digital_Persen: 49 terisi  &lt;-- ADA 1 SEL KOSONG!</span>\n<span class="badge-inline badge-warn">PR_2 (Promo &amp; Cashback)   : 49 terisi  &lt;-- ADA 1 SEL KOSONG!</span>`;
+        note.textContent = `Dua kolom ini yang kemarin masih bolong. Hari ini kita bereskan pakai Gemini!`;
+        btn.querySelector(`span`).textContent = `Sembunyikan Sorotan`;
+        btn.style.animation = `none`;
+      } else {
+        box.textContent = `Total Responden: 50 orang\n------------------------------------------\nE_Wallet_Utama            : 50 terisi\nUang_Saku_Bulanan_Rp      : 50 terisi\nPengeluaran_Digital_Persen: 49 terisi  (1 kosong!)\nPR_2 (Promo & Cashback)   : 49 terisi  (1 kosong!)`;
+        note.textContent = `Klik tombol kuning di atas — hari ini kita bereskan masalah seperti ini dalam hitungan detik!`;
+        btn.querySelector(`span`).textContent = `Sorot Kolom Kosong`;
+      }
+    }
+
+    /* Slide 2: Gemini Demo Simulator with Typewriter Effect */
+    function typeWriterOutput(element, fullText, onComplete) {
+      clearInterval(typewriterTimer);
+      element.textContent = ``;
+      let idx = 0;
+      typewriterTimer = setInterval(function () {
+        element.textContent += fullText.charAt(idx);
+        idx += 1;
+        if (idx >= fullText.length) {
+          clearInterval(typewriterTimer);
+          if (typeof onComplete === `function`) onComplete();
+        }
+      }, 14);
+    }
+
+    function switchGeminiDemo(mode, btnEl) {
+      clearInterval(typewriterTimer);
+      currentGeminiMode = mode;
+      const tabs = document.querySelectorAll(`#tab-gemini-gen, #tab-gemini-err`);
+      tabs.forEach(function (t) { t.classList.remove(`is-selected`); });
+      if (btnEl) btnEl.classList.add(`is-selected`);
+
+      const leftCard = document.getElementById(`gemini-demo-left`);
+      const resultLabel = document.getElementById(`gemini-result-label`);
+      const resultBox = document.getElementById(`gemini-demo-result`);
+      const execBadge = document.getElementById(`gemini-exec-badge`);
+      if (!leftCard || !resultLabel || !resultBox) return;
+      if (execBadge) execBadge.style.display = `none`;
+
+      if (mode === `generate`) {
+        leftCard.innerHTML = `<span class="dossier-pill" style="width:fit-content;">FITUR GENERATE DI SEL KODE</span>
+          <p class="prompt-text" id="gemini-demo-prompt">"Hapus semua baris data yang dobel pada tabel df, lalu tampilkan jumlah baris terbarunya."</p>
+          <button type="button" class="btn btn-primary btn-sm" id="gemini-action-btn" onclick="runGeminiSim()">
+            <span>Jalankan Simulasi Generate</span>
+          </button>`;
+        resultLabel.textContent = `Hasil Ketikan Gemini di Colab:`;
+        resultBox.textContent = `Klik tombol biru "Jalankan Simulasi Generate" untuk melihat kode yang diketik Gemini.`;
+      } else {
+        leftCard.innerHTML = `<span class="dossier-pill dossier-pill--blue" style="width:fit-content;">SAAT MUNCUL TULISAN ERROR MERAH</span>
+          <div class="colab-error">FileNotFoundError: File 'data_kotor.xlsx' tidak ditemukan!</div>
+          <button type="button" class="btn btn-yellow btn-sm" id="gemini-action-btn" onclick="runGeminiSim()">
+            <span>Klik Tombol "Explain error"</span>
+          </button>`;
+        resultLabel.textContent = `Penjelasan Sederhana dari Gemini:`;
+        resultBox.textContent = `Klik tombol kuning "Explain error" untuk melihat bantuan Gemini membaca error merah.`;
+      }
+    }
+
+    function runGeminiSim() {
+      const resultBox = document.getElementById(`gemini-demo-result`);
+      const execBadge = document.getElementById(`gemini-exec-badge`);
+      if (!resultBox) return;
+      if (execBadge) execBadge.style.display = `none`;
+
+      if (currentGeminiMode === `generate`) {
+        const scriptOut = `# Kode buatan Gemini:\ndf = df.drop_duplicates()\nprint("Jumlah responden sekarang:", len(df))\n\n# Output Colab:\nJumlah responden sekarang: 49 orang`;
+        typeWriterOutput(resultBox, scriptOut, function () {
+          if (execBadge) execBadge.style.display = `inline-block`;
+        });
+      } else {
+        const errOut = `Penjelasan Gemini:\n"File 'data_kotor.xlsx' belum ada atau salah ketik nama.\nCek panel Folder di kiri Colab — nama aslinya adalah 'data_uji.xlsx'.\nSamakan persis nama filenya di dalam tanda kutip ya!"`;
+        typeWriterOutput(resultBox, errOut, function () {
+          if (execBadge) execBadge.style.display = `inline-block`;
+        });
+      }
+    }
+
+    /* Slide 3: Dirty Data Inspector (Synchronized Tabs & Top Cards) */
+    function filterDirtyTableFromCard(issueType) {
+      const tabBtn = document.querySelector(`#dirty-filter-tabs .tab-btn[data-filter="${issueType}"]`);
+      filterDirtyTable(issueType, tabBtn);
+    }
+
+    function filterDirtyTable(issueType, btnEl) {
+      const group = document.getElementById(`dirty-filter-tabs`);
+      if (group) {
+        group.querySelectorAll(`.tab-btn`).forEach(function (b) { b.classList.remove(`is-selected`); });
+      }
+      if (btnEl) btnEl.classList.add(`is-selected`);
+
+      const cards = document.querySelectorAll(`#problem-cards-grid .figure-card--interactive`);
+      cards.forEach(function (card) {
+        const cardFilter = card.getAttribute(`data-card-filter`);
+        card.classList.toggle(`is-active-filter`, cardFilter === issueType);
+      });
+
+      const rows = document.querySelectorAll(`#dirty-table-body tr`);
+      rows.forEach(function (row) {
+        const rowIssue = row.getAttribute(`data-issue`);
+        if (issueType === `all` || rowIssue === issueType) {
+          row.style.display = `table-row`;
+        } else {
+          row.style.display = `none`;
+        }
+      });
+
+      const banner = document.getElementById(`dirty-explain-banner`);
+      if (!banner) return;
+      if (issueType === `empty`) {
+        banner.innerHTML = `<strong>Masalah Data Kosong:</strong> Responden M04 melewati pertanyaan Uang Saku. Jika dibiarkan kosong, perhitungan bisa gagal atau tidak lengkap.`;
+      } else if (issueType === `dup`) {
+        banner.innerHTML = `<strong>Masalah Data Dobel:</strong> Siti Aisyah (M02) muncul 2 kali karena terklik kirim ganda. Jika tidak dihapus, suara DANA dan skor 5 terhitung dobel!`;
+      } else if (issueType === `typo`) {
+        banner.innerHTML = `<strong>Masalah Salah Ketik &amp; Angka Aneh:</strong> <code>"L"</code> dan <code>"laki-laki"</code> dianggap berbeda oleh komputer, sedangkan uang saku <strong>50 juta</strong> bikin rata-rata kelas rusak!`;
+      } else {
+        banner.innerHTML = `<strong>Kenapa harus dibereskan?</strong> Satu angka <strong>50 juta</strong> dari M05 saja bisa menarik rata-rata uang jajan kelas jadi kelihatan <strong>Rp 11,2 juta</strong> per bulan!`;
+      }
+    }
+
+    /* Slide 4: Before / After Clean Data Preview */
+    function toggleCleanPreview(mode, btnEl) {
+      const group = btnEl ? btnEl.parentElement : null;
+      if (group) {
+        group.querySelectorAll(`.tab-btn`).forEach(function (b) { b.classList.remove(`is-selected`); });
+      }
+      if (btnEl) btnEl.classList.add(`is-selected`);
+
+      const tbody = document.getElementById(`clean-compare-body`);
+      if (!tbody) return;
+      if (mode === `before`) {
+        tbody.innerHTML = `<tr class="row-issue-dup"><td>M02 (x2)</td><td>Perempuan</td><td>Rp 1.500.000</td><td>Ada 2 baris kembar</td></tr>
+          <tr class="row-issue-typo"><td>M03</td><td>L</td><td>Rp 1.000.000</td><td>Singkatan belum seragam</td></tr>
+          <tr class="row-issue-empty"><td>M04</td><td>Perempuan</td><td><em>(kosong)</em></td><td>Belum diisi responden</td></tr>
+          <tr class="row-issue-typo"><td>M05</td><td>laki-laki</td><td>Rp 50.000.000</td><td>Angka aneh 50 juta</td></tr>`;
+      } else {
+        tbody.innerHTML = `<tr class="row-fixed"><td>M02 (1x)</td><td>Perempuan</td><td>Rp 1.500.000</td><td><span class="badge-inline badge-ok">✓</span> Baris kembar dihapus</td></tr>
+          <tr class="row-fixed"><td>M03</td><td>Laki-laki</td><td>Rp 1.000.000</td><td><span class="badge-inline badge-ok">✓</span> Seragam jadi Laki-laki</td></tr>
+          <tr class="row-fixed"><td>M04</td><td>Perempuan</td><td>Rp 1.380.000</td><td><span class="badge-inline badge-ok">✓</span> Terisi nilai rata-rata</td></tr>
+          <tr class="row-fixed"><td>M05</td><td><em>(dibuang)</em></td><td><em>(dibuang)</em></td><td><span class="badge-inline badge-ok">✓</span> Baris 50 juta dibersihkan</td></tr>`;
+      }
+    }
+
+    /* Slide 5: Stats Preview */
+    function selectStatsPreview(key, btnEl) {
+      const group = btnEl ? btnEl.parentElement : null;
+      if (group) {
+        group.querySelectorAll(`.tab-btn`).forEach(function (b) { b.classList.remove(`is-selected`); });
+      }
+      if (btnEl) btnEl.classList.add(`is-selected`);
+
+      const lbl = document.getElementById(`stats-preview-label`);
+      const val = document.getElementById(`stats-preview-value`);
+      const desc = document.getElementById(`stats-preview-desc`);
+      const extra = document.getElementById(`stats-visual-extra`);
+      const code = document.getElementById(`stats-preview-code`);
+      if (!lbl || !val || !desc || !code || !extra) return;
+
+      extra.innerHTML = ``;
+
+      if (key === `mean`) {
+        lbl.textContent = `HASIL 1 · RATA-RATA UANG SAKU`;
+        val.textContent = `Rp 1.380.000 / bulan`;
+        desc.textContent = `Angka ini jauh lebih masuk akal dibandingkan saat angka aneh 50 juta belum dibuang tadi.`;
+        code.textContent = `rata_saku = df['Uang_Saku'].mean()\nprint("Rata-rata Uang Saku: Rp", round(rata_saku))`;
+      } else if (key === `ewallet`) {
+        lbl.textContent = `HASIL 2 · E-WALLET PALING LARIS`;
+        val.textContent = `GoPay (16) & DANA (13)`;
+        desc.textContent = `Langsung urut dari aplikasi dompet digital paling banyak dipakai sampai paling sedikit.`;
+        extra.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin:0.2rem 0;">
+          <span class="badge-inline badge-ok">1. GoPay: 16</span>
+          <span class="badge-inline badge-warn">2. DANA: 13</span>
+          <span class="badge-inline" style="background:var(--surface-container);">3. ShopeePay: 10</span>
+          <span class="badge-inline" style="background:var(--surface-container);">4. QRIS Bank: 6</span>
+          <span class="badge-inline" style="background:var(--surface-container);">5. OVO: 4</span>
+        </div>`;
+        code.textContent = `print(df['E_Wallet'].value_counts())`;
+      } else {
+        lbl.textContent = `HASIL 3 · JUMLAH SKOR JAWABAN`;
+        val.textContent = `Kolom Baru: Total_Skor`;
+        desc.textContent = `Menjumlahkan skor X1_1 + X1_2 + X1_3 untuk tiap orang (misalnya: 4 + 5 + 4 = 13).`;
+        code.textContent = `df['Total_Skor'] = df['X1_1'] + df['X1_2'] + df['X1_3']\ndf[['ID', 'Total_Skor']].head()`;
+      }
+    }
+
+    /* Slide 6: Charts using Chart.js with CSS tokens */
+    function initOrResizeCharts() {
+      if (typeof Chart === `undefined`) return;
+      if (chartsInitialized) {
+        if (barChartInstance) barChartInstance.resize();
+        if (pieChartInstance) pieChartInstance.resize();
+        return;
+      }
+
+      const barCanvas = document.getElementById(`chart-ewallet`);
+      const pieCanvas = document.getElementById(`chart-gender`);
+      if (!barCanvas || !pieCanvas) return;
+
+      const blueDark = getCssToken(`--primary`);
+      const blueMid = getCssToken(`--secondary`);
+      const yellowMain = getCssToken(`--primary-container`);
+      const cyanAccent = getCssToken(`--data-3`);
+      const inkColor = getCssToken(`--on-surface`);
+      const gridColor = getCssToken(`--outline-variant`);
+
+      barChartInstance = new Chart(barCanvas, {
+        type: `bar`,
+        data: {
+          labels: [`GoPay`, `DANA`, `ShopeePay`, `QRIS Bank`, `OVO`],
+          datasets: [{
+            label: `Jumlah Pemakai`,
+            data: [16, 13, 10, 6, 4],
+            backgroundColor: [blueDark, blueMid, yellowMain, cyanAccent, gridColor],
+            borderColor: blueDark,
+            borderWidth: 1,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 750, easing: `easeOutQuart` },
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: `Pilihan E-Wallet Mahasiswa (n = 49)`,
+              color: inkColor,
+              font: { size: 13, weight: `bold` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 4, color: inkColor },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: inkColor },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      pieChartInstance = new Chart(pieCanvas, {
+        type: `pie`,
+        data: {
+          labels: [`Perempuan (57%)`, `Laki-laki (43%)`],
+          datasets: [{
+            data: [28, 21],
+            backgroundColor: [blueMid, yellowMain],
+            borderColor: getCssToken(`--surface-container-low`),
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 750, easing: `easeOutQuart` },
+          plugins: {
+            legend: {
+              position: `bottom`,
+              labels: { color: inkColor, font: { size: 12, weight: `bold` } }
+            },
+            title: {
+              display: true,
+              text: `Persentase Gender Responden`,
+              color: inkColor,
+              font: { size: 13, weight: `bold` }
+            }
+          }
+        }
+      });
+
+      chartsInitialized = true;
+    }
+
+    function animateChartsRefresh() {
+      if (barChartInstance) {
+        barChartInstance.reset();
+        barChartInstance.update();
+      }
+      if (pieChartInstance) {
+        pieChartInstance.reset();
+        pieChartInstance.update();
+      }
+    }
+
+    /* Slide 7: Checklist & Filename Generator */
+    function renderMissionChecklist() {
+      const items = document.querySelectorAll(`#mission-checklist .check-item`);
+      let doneCount = 0;
+      items.forEach(function (el, idx) {
+        const done = Boolean(missionState[idx]);
+        el.classList.toggle(`is-done`, done);
+        if (done) doneCount += 1;
+      });
+
+      const pill = document.getElementById(`mission-status-pill`);
+      const feedback = document.getElementById(`mission-feedback`);
+      if (pill) {
+        pill.textContent = `${doneCount} / 3 SELESAI`;
+        pill.className = doneCount === 3 ? `dossier-pill dossier-pill--green` : `dossier-pill`;
+      }
+      if (feedback) {
+        if (doneCount === 3) {
+          feedback.className = `callout-green`;
+          feedback.innerHTML = `<strong>Hebat! Semua 3 langkah selesai.</strong> Sekarang unduh file <code>.ipynb</code> milikmu dan kumpulkan ke link panitia HIMAPROMI!`;
+        } else {
+          feedback.className = `callout-yellow`;
+          feedback.textContent = `Centang setiap langkah yang sudah selesai di laptopmu — progresmu otomatis tersimpan di halaman ini.`;
+        }
+      }
+    }
+
+    function toggleMission(idx) {
+      missionState[idx] = !missionState[idx];
+      renderMissionChecklist();
+      saveDeckState();
+      if (missionState[idx] && missionState.every(Boolean)) {
+        showToast(`Selamat! Semua 3 misi praktik selesai 🎉`);
+      }
+    }
+
+    function updateFilenameP2() {
+      const namaEl = document.getElementById(`input-nama-p2`);
+      const nimEl = document.getElementById(`input-nim-p2`);
+      const outEl = document.getElementById(`filename-result-p2`);
+      if (!namaEl || !nimEl || !outEl) return;
+
+      const cleanNama = (namaEl.value || `Nama`).trim().replace(/\s+/g, `_`);
+      const cleanNim = (nimEl.value || `NIM`).trim().replace(/\s+/g, `_`);
+      outEl.textContent = `${cleanNama}_${cleanNim}_Pertemuan2.ipynb`;
+      saveDeckState();
+    }
+
+    /* Clipboard Helper with Toast */
+    function copyTextById(elId, btnEl) {
+      const target = document.getElementById(elId);
+      if (!target) return;
+      const text = target.textContent.trim();
+      const labelSpan = btnEl ? btnEl.querySelector(`span`) : null;
+      const originalText = labelSpan ? labelSpan.textContent : ``;
+
+      function showCopied() {
+        showToast(`Teks berhasil disalin ke clipboard!`);
+        if (labelSpan) {
+          labelSpan.textContent = `Tersalin!`;
+          setTimeout(function () {
+            labelSpan.textContent = originalText;
+          }, 1600);
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+          fallbackCopy(text, showCopied);
+        });
+      } else {
+        fallbackCopy(text, showCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+      } catch (e) {}
+      document.body.removeChild(ta);
+      if (cb) cb();
+    }
+
+    /* Build Dots & Jump List */
+    function buildSlideControls() {
+      const dotsWrap = document.getElementById(`slide-dots`);
+      const jumpWrap = document.getElementById(`slide-jump-list`);
+      if (dotsWrap) {
+        dotsWrap.innerHTML = ``;
+        for (let i = 1; i <= totalSlides; i += 1) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `slide-dot`;
+          btn.textContent = String(i);
+          btn.setAttribute(`aria-label`, `Slide ${i}`);
+          btn.setAttribute(`data-tooltip`, slideTitles[i - 1]);
+          btn.onclick = function () { goToSlide(i); };
+          dotsWrap.appendChild(btn);
+        }
+      }
+      if (jumpWrap) {
+        jumpWrap.innerHTML = ``;
+        slideTitles.forEach(function (title, idx) {
+          const item = document.createElement(`button`);
+          item.type = `button`;
+          item.className = `slide-jump-item`;
+          item.textContent = title;
+          item.onclick = function () {
+            goToSlide(idx + 1);
+            toggleJumpDrawer();
+          };
+          jumpWrap.appendChild(item);
+        });
+      }
+    }
+
+    /* Touch Swipe Support for Mobile/Tablet */
+    let touchStartX = 0;
+    document.addEventListener(`touchstart`, function (e) {
+      if (e.changedTouches && e.changedTouches[0]) {
+        touchStartX = e.changedTouches[0].screenX;
+      }
+    }, { passive: true });
+
+    document.addEventListener(`touchend`, function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 65) {
+        if (diffX < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    /* Keyboard Shortcuts */
+    document.addEventListener(`keydown`, function (e) {
+      if (e.key === `Escape`) {
+        closeModal(`qr-zoom-modal`);
+        closeModal(`qr-config-modal`);
+        const drawer = document.getElementById(`slide-jump-drawer`);
+        if (drawer) drawer.classList.remove(`is-open`);
+        return;
+      }
+
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : ``;
+      if (activeTag === `input` || activeTag === `textarea`) return;
+
+      if (e.key === `ArrowRight` || e.key === ` `) {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === `ArrowLeft`) {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === `f` || e.key === `F`) {
+        toggleFullscreen();
+      } else if (e.key === `g` || e.key === `G`) {
+        toggleJumpDrawer();
+      }
+    });
+
+    /* Startup Initialization & State Restoration */
+    async function initApp() {
+      buildSlideControls();
+
+      try {
+        const localQr = localStorage.getItem(`skillnomics_p2_qr`);
+        if (localQr) {
+          const parsed = JSON.parse(localQr);
+          if (parsed && typeof parsed === `object`) qrConfig = Object.assign(qrConfig, parsed);
+        }
+      } catch (e) {}
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (typeof saved.currentSlide === `number` && saved.currentSlide >= 1 && saved.currentSlide <= totalSlides) {
+              currentSlide = saved.currentSlide;
+            }
+            if (Array.isArray(saved.missionState) && saved.missionState.length === 3) {
+              missionState = saved.missionState;
+            }
+            if (saved.qrConfig && typeof saved.qrConfig === `object`) {
+              qrConfig = Object.assign(qrConfig, saved.qrConfig);
+            }
+            const namaEl = document.getElementById(`input-nama-p2`);
+            const nimEl = document.getElementById(`input-nim-p2`);
+            if (namaEl && typeof saved.nama === `string`) namaEl.value = saved.nama;
+            if (nimEl && typeof saved.nim === `string`) nimEl.value = saved.nim;
+          }
+        } catch (err) {}
+      }
+
+      renderAllQrWidgets();
+      renderMissionChecklist();
+
+      const namaEl = document.getElementById(`input-nama-p2`);
+      const nimEl = document.getElementById(`input-nim-p2`);
+      const outEl = document.getElementById(`filename-result-p2`);
+      if (namaEl && nimEl && outEl) {
+        const cleanNama = (namaEl.value || `Nama`).trim().replace(/\s+/g, `_`);
+        const cleanNim = (nimEl.value || `NIM`).trim().replace(/\s+/g, `_`);
+        outEl.textContent = `${cleanNama}_${cleanNim}_Pertemuan2.ipynb`;
+      }
+
+      renderNavigationUI();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
